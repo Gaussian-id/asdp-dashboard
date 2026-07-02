@@ -1,30 +1,57 @@
 "use client";
 
-import { Ship, MoreVertical } from "lucide-react";
+import { useState } from "react";
+import { Ship, MoreVertical, Plus } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { showToast } from "@/components/ui/Toast";
 import { formatDateTime } from "@/lib/format";
-import type { ServiceRequestRow } from "@/types/erd/dashboard";
+import { CreateServiceRequestForm } from "@/components/dashboard/CreateServiceRequestForm";
+import type { ServiceRequestRow, FilterOption } from "@/types/erd/dashboard";
 
 interface ServiceRequestTableProps {
   rows: ServiceRequestRow[];
+  ports?: FilterOption[];
+  onCreated?: () => void;
 }
 
-export function ServiceRequestTable({ rows }: ServiceRequestTableProps) {
+export function ServiceRequestTable({ rows, ports = [], onCreated }: ServiceRequestTableProps) {
+  const [showForm, setShowForm] = useState(false);
+
   return (
     <Card className="overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
         <h3 className="text-sm font-semibold text-gray-700">Service Request</h3>
-        <button
-          onClick={() => showToast("View All — Coming soon")}
-          className="text-xs font-medium text-primary hover:underline"
-          style={{ color: "#1A3D7C" }}
-        >
-          Lihat Semua
-        </button>
+        <div className="flex items-center gap-3">
+          {!showForm && (
+            <button
+              onClick={() => setShowForm(true)}
+              className="flex items-center gap-1 text-xs font-medium hover:underline"
+              style={{ color: "#1A3D7C" }}
+            >
+              <Plus size={12} /> Service Request Baru
+            </button>
+          )}
+          <button
+            onClick={() => showToast("View All — Coming soon")}
+            className="text-xs font-medium text-primary hover:underline"
+            style={{ color: "#1A3D7C" }}
+          >
+            Lihat Semua
+          </button>
+        </div>
       </div>
+
+      {showForm && (
+        <div className="px-5 pt-4">
+          <CreateServiceRequestForm
+            ports={ports}
+            onCreated={onCreated}
+            onClose={() => setShowForm(false)}
+          />
+        </div>
+      )}
 
       {/* Table */}
       {rows.length === 0 ? (

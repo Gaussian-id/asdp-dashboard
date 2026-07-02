@@ -1,0 +1,861 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "APS Dashboard Backend",
+    "description": "Reference Spring Boot implementation of the ASDP AIF- header contract: Bearer auth, per-client rate limiting, request validation, and idempotent writes, sitting between the Next.js dashboard and Oracle.",
+    "contact": {
+      "name": "APS Dashboard team"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "AifAuthentication": [],
+      "AifClientId": []
+    }
+  ],
+  "paths": {
+    "/v1/dashboard/service-requests": {
+      "get": {
+        "tags": [
+          "Dashboard - Service Requests"
+        ],
+        "summary": "Most recent service requests (orders) for the selected filter scope",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "portId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListServiceRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Dashboard - Service Requests"
+        ],
+        "summary": "Create a new service request",
+        "description": "Requires the AIF-Idempotency-Key header. Retrying with the same key and the same body replays the original response instead of creating a duplicate order.",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "AIF-Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated UUID, reused across retries of the same submission",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCreateServiceRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/kpi-service": {
+      "get": {
+        "tags": [
+          "Dashboard reads"
+        ],
+        "summary": "KPI aggregate for a single service type (BBM / AIR / SANDAR)",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "serviceCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "portId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseKpiServiceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/kpi-sandar": {
+      "get": {
+        "tags": [
+          "Dashboard reads"
+        ],
+        "summary": "Jasa Sandar KPI aggregate for the selected filter scope",
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "name": "portId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseKpiSandarResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/filter-options": {
+      "get": {
+        "tags": [
+          "Dashboard reads"
+        ],
+        "summary": "Region / branch / port option lists for the filter dropdowns",
+        "operationId": "get_2",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFilterOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/dock-availability": {
+      "get": {
+        "tags": [
+          "Dashboard reads"
+        ],
+        "summary": "Dock/terminal occupancy for the selected port scope",
+        "operationId": "get_3",
+        "parameters": [
+          {
+            "name": "portId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDockAvailabilityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/chart-revenue": {
+      "get": {
+        "tags": [
+          "Dashboard reads"
+        ],
+        "summary": "Revenue breakdown by service type (pie chart data)",
+        "operationId": "get_4",
+        "parameters": [
+          {
+            "name": "portId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListRevenueSliceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/chart-production": {
+      "get": {
+        "tags": [
+          "Dashboard reads"
+        ],
+        "summary": "Production volume by service type (bar chart data)",
+        "operationId": "get_5",
+        "parameters": [
+          {
+            "name": "portId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListProductionBarResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateServiceRequestRequest": {
+        "type": "object",
+        "properties": {
+          "portId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shipId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceOrderItemRequest"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items",
+          "portId"
+        ]
+      },
+      "ServiceOrderItemRequest": {
+        "type": "object",
+        "properties": {
+          "serviceTypeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantityOrdered": {
+            "type": "number"
+          },
+          "unitOfMeasure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantityOrdered",
+          "serviceTypeId"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ApiResponseCreateServiceRequestResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CreateServiceRequestResponse"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "CreateServiceRequestResponse": {
+        "type": "object",
+        "properties": {
+          "serviceOrderId": {
+            "type": "string"
+          },
+          "serviceOrderNo": {
+            "type": "string"
+          },
+          "orderStatus": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseListServiceRequestResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceRequestResponse"
+            }
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "ServiceRequestResponse": {
+        "type": "object",
+        "properties": {
+          "serviceOrderId": {
+            "type": "string"
+          },
+          "serviceOrderNo": {
+            "type": "string"
+          },
+          "shipName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseKpiServiceResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/KpiServiceResponse"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "KpiServiceResponse": {
+        "type": "object",
+        "properties": {
+          "serviceCode": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "totalProduksi": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalPendapatan": {
+            "type": "number",
+            "format": "double"
+          },
+          "pendapatanTrend": {
+            "type": "number",
+            "format": "double"
+          },
+          "kapal": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseKpiSandarResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/KpiSandarResponse"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "DermagaSlot": {
+        "type": "object",
+        "properties": {
+          "dockType": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "occupied": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "KpiSandarResponse": {
+        "type": "object",
+        "properties": {
+          "totalProduksi": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalPendapatan": {
+            "type": "number",
+            "format": "double"
+          },
+          "pendapatanTrend": {
+            "type": "number",
+            "format": "double"
+          },
+          "kapalBeroperasi": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dermaga": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DermagaSlot"
+            }
+          }
+        }
+      },
+      "ApiResponseFilterOptionsResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FilterOptionsResponse"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "FilterOptionItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          }
+        }
+      },
+      "FilterOptionsResponse": {
+        "type": "object",
+        "properties": {
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilterOptionItem"
+            }
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilterOptionItem"
+            }
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilterOptionItem"
+            }
+          }
+        }
+      },
+      "ApiResponseDockAvailabilityResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DockAvailabilityResponse"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "DockAvailabilityResponse": {
+        "type": "object",
+        "properties": {
+          "portName": {
+            "type": "string"
+          },
+          "terminals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DermagaSlot"
+            }
+          }
+        }
+      },
+      "ApiResponseListRevenueSliceResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RevenueSliceResponse"
+            }
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "RevenueSliceResponse": {
+        "type": "object",
+        "properties": {
+          "serviceCode": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "percentage": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ApiResponseListProductionBarResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionBarResponse"
+            }
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "ProductionBarResponse": {
+        "type": "object",
+        "properties": {
+          "serviceCode": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "AifAuthentication": {
+        "type": "http",
+        "description": "Sent as the AIF-Authentication header: 'Bearer <token>'",
+        "scheme": "bearer"
+      },
+      "AifClientId": {
+        "type": "apiKey",
+        "name": "AIF-Client-ID",
+        "in": "header"
+      }
+    }
+  }
+}

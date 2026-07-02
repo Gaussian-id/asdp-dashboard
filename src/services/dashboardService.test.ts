@@ -1,7 +1,13 @@
 /**
  * dashboardService integration tests — hit the seeded Supabase instance via RPC.
  * All aggregation now runs in Postgres; these tests verify the RPC contract.
+ *
+ * Pinned to DB_PROVIDER=supabase regardless of .env.local, since local dev
+ * commonly points DB_PROVIDER at springboot to exercise the Java backend —
+ * this suite is specifically about the Supabase RPC contract.
  */
+process.env.DB_PROVIDER = "supabase";
+
 import { describe, it, expect } from "vitest";
 import { getDashboardHome, getChartData, getFilterOptions } from "./dashboardService";
 

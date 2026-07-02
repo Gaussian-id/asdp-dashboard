@@ -99,7 +99,11 @@ export function DashboardClient({ initialData, initialCharts, filterOptions }: P
         }`}
       >
         <div className="lg:col-span-2">
-          <ServiceRequestTable rows={homeData.serviceRequests} />
+          <ServiceRequestTable
+            rows={homeData.serviceRequests}
+            ports={filterOptions.ports}
+            onCreated={() => fetchAll(appliedFilters)}
+          />
         </div>
         <DockAvailabilityCard data={homeData.dockAvailability} />
       </div>
